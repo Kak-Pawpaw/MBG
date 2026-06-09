@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBG – Misi Badan Gizi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="portrait-warn">
+  <span>🔄</span>
+  <p>Putar perangkat ke mode <strong>Landscape</strong> untuk bermain!</p>
+</div>
+
+<div id="game-wrapper">
+  <button id="btn-fullscreen" onclick="toggleFullScreen()">🔲 Fullscreen</button>
+  <canvas id="bg-canvas"></canvas>
+  <video id="camVideo" autoplay muted playsinline></video>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="mouth-status" class="closed">
+    <div id="mouth-dot"></div>
+    <span id="mouth-label">Mulut Tertutup – Siap Makan!</span>
+  </div>
+
+  <div id="hud">
+    <div class="hud-card" id="hud-score">Skor: 0</div>
+    <div class="hud-card" id="hud-lives">❤️❤️❤️</div>
+    <div class="hud-card" id="hud-timer">⏱ 1:00</div>
+  </div>
+
+  <div id="mission-panel">
+    <div id="mission-target-emoji">🥕</div>
+    <div id="mission-title">MISI AKTIF</div>
+    <div id="mission-desc">–</div>
+    <div id="mission-avoid">❌ HINDARI makanan lain!</div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="combo-banner"></div>
+  <div id="mission-flash"></div>
+
+  <div class="screen" id="screen-intro">
+    <h1 class="title-green">🥗 MBG</h1>
+    <p class="subtitle-yellow">Misi Badan Gizi</p>
+    <div class="info-box">
+      <div class="info-row">📷 Buka mulut → <strong class="text-green">Siap menangkap makanan</strong></div>
+      <div class="info-row">😮 Tutup mulut → <strong class="text-yellow">Makan / Telan!</strong></div>
+      <div class="info-row">🎯 Pilih misi gizimu, makan nutrisi yang tepat.</div>
+      <div class="info-row">💔 Makan makanan salah atau junk food = -1 nyawa</div>
+      <div class="info-row">🏆 Bertahan 60 detik dengan 3 nyawa!</div>
+    </div>
+    <button class="btn btn-green" onclick="showScreen('screen-camera-check')">Mulai →</button>
+  </div>
+
+  <div class="screen" id="screen-camera-check" style="display:none">
+    <h1 class="title-blue">📷 Izin Kamera</h1>
+    <p>Game ini memerlukan kamera untuk mendeteksi gerakan mulut Anda.</p>
+    <button class="btn btn-green" onclick="requestCamera()">Izinkan Kamera</button>
+    <p id="cam-error" style="color:var(--red); display:none">Kamera tidak tersedia. Pastikan izin kamera diberikan.</p>
+  </div>
+
+  <div class="screen" id="screen-mission" style="display:none">
+    <h1 class="title-yellow">🎯 Pilih Misimu!</h1>
+    <p>Tubuhmu butuh apa hari ini?</p>
+    <div id="mission-select-grid"></div>
+  </div>
+
+  <div class="screen" id="screen-countdown" style="display:none">
+    <div id="countdown-num"></div>
+    <p id="countdown-label"></p>
+  </div>
+
+  <div class="screen" id="results-screen" style="display:none">
+    <h1 id="results-title"></h1>
+    <div class="grade" id="results-grade">A</div>
+    <p id="results-desc"></p>
+    <p id="results-score"></p>
+    <div class="results-actions">
+      <button class="btn btn-green" onclick="showScreen('screen-mission'); startBGM('menu')">Misi Baru</button>
+      <button class="btn btn-orange" onclick="replayMission()">Ulangi Misi</button>
+    </div>
+  </div>
+
+</div><script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+
+<script src="script.js"></script>
+</body>
+</html>
