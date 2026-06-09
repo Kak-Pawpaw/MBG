@@ -1,0 +1,209 @@
+:root {
+  --green:  #2ecc71;
+  --red:    #e74c3c;
+  --yellow: #f1c40f;
+  --blue:   #3498db;
+  --purple: #9b59b6;
+  --orange: #e67e22;
+  --dark:   #0d1117;
+  --card:   rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.15);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--dark);
+  color: #fff;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── STARFIELD BACKGROUND ── */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+
+/* ── GAME WRAPPER ── */
+#game-wrapper {
+  position: relative; width: 100vw; height: 100vh; z-index: 1;
+}
+
+/* ── CAMERA ── */
+#camVideo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0.35; z-index: 1;
+}
+
+/* ── GAME CANVAS ── */
+#gameCanvas {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+}
+
+/* ── HUD ── */
+#hud {
+  position: absolute; top: 16px; left: 16px; z-index: 20;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.hud-card {
+  background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(12px); border-radius: 14px;
+  padding: 10px 16px; font-family: 'Fredoka One', sans-serif;
+}
+#hud-score  { font-size: 26px; color: var(--yellow); }
+#hud-lives  { font-size: 24px; }
+#hud-timer  { font-size: 20px; color: var(--green); }
+
+/* ── MISSION PANEL ── */
+#mission-panel {
+  position: absolute; top: 16px; right: 16px; z-index: 20;
+  background: rgba(0,80,40,0.85); border: 2px solid var(--green);
+  border-radius: 16px; padding: 14px 18px; max-width: 270px;
+  backdrop-filter: blur(8px); text-align: right;
+}
+#mission-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 18px; color: var(--green); margin-bottom: 6px;
+}
+#mission-desc  { font-size: 14px; line-height: 1.5; }
+#mission-avoid { font-size: 13px; color: var(--red); margin-top: 6px; }
+#mission-target-emoji { font-size: 36px; margin-bottom: 4px; }
+
+/* ── MOUTH INDICATOR ── */
+#mouth-status {
+  position: absolute; bottom: 24px; left: 50%;
+  transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(12px); border-radius: 40px;
+  padding: 10px 22px; font-family: 'Fredoka One', sans-serif;
+  font-size: 18px; transition: background 0.2s;
+}
+#mouth-status.open  { background: rgba(46,204,113,0.3); border-color: var(--green); }
+#mouth-status.closed{ background: rgba(231,76,60,0.25); border-color: var(--red); }
+#mouth-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #666; transition: background 0.2s;
+}
+#mouth-status.open  #mouth-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+#mouth-status.closed #mouth-dot { background: var(--red);   box-shadow: 0 0 10px var(--red); }
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; z-index: 30; padding: 30px; gap: 18px;
+}
+.screen h1 { font-family: 'Fredoka One', sans-serif; font-size: clamp(36px, 6vw, 64px); }
+.screen p { font-size: clamp(14px, 2vw, 18px); max-width: 600px; line-height: 1.7; }
+.title-green { color: var(--green); }
+.title-blue { color: var(--blue); }
+.title-yellow { color: var(--yellow); }
+.subtitle-yellow { font-family: 'Fredoka One', sans-serif; font-size: clamp(18px,3vw,28px); color: var(--yellow); }
+.text-green { color: var(--green); }
+.text-yellow { color: var(--yellow); }
+
+.info-box {
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 24px; max-width: 620px; text-align: left;
+}
+.info-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 15px; }
+
+.btn {
+  font-family: 'Fredoka One', sans-serif; font-size: 22px;
+  padding: 14px 44px; border: none; border-radius: 40px;
+  cursor: pointer; transition: transform .2s, box-shadow .2s; letter-spacing: 0.5px;
+}
+.btn:hover { transform: scale(1.08); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+.btn-green  { background: linear-gradient(135deg, #2ecc71, #27ae60); color:#fff; }
+.btn-orange { background: linear-gradient(135deg, #e67e22, #d35400); color:#fff; }
+
+/* ── MISSION SELECT ── */
+#mission-select-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px; max-width: 750px; width: 100%;
+}
+.mission-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 18px; padding: 18px 12px; cursor: pointer;
+  transition: transform .2s, border-color .2s, box-shadow .2s; text-align: center;
+}
+.mission-card:hover {
+  transform: translateY(-5px); border-color: var(--green);
+  box-shadow: 0 0 20px rgba(46,204,113,0.3);
+}
+.mission-card .mc-emoji { font-size: 44px; margin-bottom: 8px; }
+.mission-card .mc-title { font-family: 'Fredoka One', sans-serif; font-size: 17px; color: var(--yellow); }
+.mission-card .mc-desc { font-size: 12px; color:#bbb; margin-top: 4px; }
+
+/* ── COUNTDOWN ── */
+#countdown-num { font-family: 'Fredoka One', sans-serif; font-size: 120px; line-height: 1; }
+#countdown-label { font-family: 'Fredoka One', sans-serif; font-size: 26px; color: var(--yellow); }
+
+/* ── RESULTS SCREEN ── */
+#results-screen .grade { font-family: 'Fredoka One', sans-serif; font-size: 80px; line-height: 1; }
+#results-screen .grade.S { color: var(--yellow); }
+#results-screen .grade.A { color: var(--green);  }
+#results-screen .grade.B { color: var(--blue);   }
+#results-screen .grade.C { color: var(--orange); }
+#results-screen .grade.F { color: var(--red);    }
+#results-score { font-family: 'Fredoka One', sans-serif; font-size: 28px; color: var(--yellow); }
+.results-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+/* ── OVERLAYS ── */
+#flash {
+  position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+}
+#combo-banner {
+  position: absolute; top: 30%; left: 50%; transform: translate(-50%,-50%) scale(0);
+  z-index: 22; pointer-events: none; font-family: 'Fredoka One', sans-serif;
+  font-size: 52px; color: var(--yellow);
+  text-shadow: 0 0 20px var(--yellow), 0 2px 0 rgba(0,0,0,0.5);
+  transition: transform .15s cubic-bezier(.17,.67,.25,1.4), opacity .3s;
+}
+#combo-banner.show { transform: translate(-50%,-50%) scale(1); }
+#mission-flash {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+  z-index: 28; pointer-events: none; font-family: 'Fredoka One', sans-serif;
+  font-size: clamp(28px, 5vw, 56px); text-align: center; opacity: 0;
+  text-shadow: 0 0 30px currentColor; transition: none;
+}
+
+/* ── PORTRAIT WARNING ── */
+@media (orientation: portrait) { #portrait-warn { display: flex !important; } }
+#portrait-warn {
+  display: none; position: fixed; inset: 0; background: #000; z-index: 9999;
+  align-items: center; justify-content: center; text-align: center;
+  font-size: 20px; padding: 30px; flex-direction: column; gap: 14px;
+}
+#portrait-warn span { font-size: 60px; }
+
+/* ── FULLSCREEN BUTTON ── */
+#btn-fullscreen {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50; /* Pastikan berada di atas canvas dan UI lain */
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+#btn-fullscreen:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
